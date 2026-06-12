@@ -1,0 +1,7 @@
+#Ignore Data Folder
+data/
+
+#Ignore .env
+.env
+
+
