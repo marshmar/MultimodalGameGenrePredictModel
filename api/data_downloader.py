@@ -60,7 +60,7 @@ def save_image(image_data: bytes, appid: int) -> bool:
 def search_music(game_name: str) -> str | None:
     """유튜브 검색만 하고 URL 반환 (다운로드 X)"""
 
-    query = f"ytsearch3:{game_name} Main Theme \"Provided to YouTube\""  # 3개 검색
+    query = f"ytsearch3:{game_name} game Main Theme"  # 3개 검색
 
     search_opts = {
         "quiet": True,
@@ -123,6 +123,7 @@ def download_music(appid: int, game_name: str, video_url: str) -> bool:
         "no_warnings": True,
         "ffmpeg_location": r"C:\ffmpeg\bin",
         "outtmpl": save_path.replace(".mp3", ".%(ext)s"),
+        "cookiesfrombrowser": ("chrome",),
         "postprocessors": [
             {
                 "key": "FFmpegExtractAudio",
