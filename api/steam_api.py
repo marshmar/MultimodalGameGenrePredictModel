@@ -8,7 +8,6 @@ from bs4 import BeautifulSoup
 STEAM_SEARCH_URL = "https://store.steampowered.com/search/results/"
 STEAM_APPDETAIL_URL = "https://store.steampowered.com/api/appdetails/"
 
-# 특정 태그(장르)에 해당하는 게임들을 찾아서, 그 게임들의 고유 번호(appid)를 특정 개수만큼 가져오는 함수
 def get_appids_by_genre(tag_id: int, count: int, start: int = 0) -> list[int]:
     """특정 태그(장르)에 해당하는 게임들을 찾아서, 그 게임들의 고유 번호(appid)를 특정 개수만큼 가져오는 함수"""
 

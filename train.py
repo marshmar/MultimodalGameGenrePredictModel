@@ -27,7 +27,7 @@ CONFIG = {
 }
 
 def train_epoch(model, dataloader, criterion, optimizer, device):   
-    """모델을 한 에폭 동안 학습시키는 함수"""
+    """모델을 한 에폭시 동안 학습시키는 함수"""
     model.train()
     running_loss = 0.0
     processed_samples = 0
@@ -198,10 +198,7 @@ def main():
     # 특히 작은 데이터셋에서 모델이 너무 복잡해지는 것을 방지하는 데 유용.
     optimizer = optim.AdamW(model.parameters(), lr=CONFIG["lr"], weight_decay=1e-4)
     
-    # [수정] 스케줄러는 루프 바깥에서 단 한 번만 선언해야 합니다.
     scheduler = optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=CONFIG["epochs"])
-    
-    # [수정] Early Stopping 카운터 변수는 루프 바깥에 배치해야 정상 누적됩니다.
     best_macro_f1 = 0.0
     patience = 5
     no_improve = 0
@@ -210,12 +207,12 @@ def main():
     best_metrics_txt = f"best_metrics_{CONFIG['mode']}.txt"
     eval_threshold = 0.3
 
-    # 학습 루프 돌입
+    # 학습 루프
     for epoch in range(1, CONFIG["epochs"] + 1):
         print(f"Epoch [{epoch}/{CONFIG['epochs']}] 진입")
         
         train_loss = train_epoch(model, train_loader, criterion, optimizer, CONFIG["device"])
-        scheduler.step()  # 에폭 종료 후 학습률 조정
+        scheduler.step()
         
         val_loss, val_macro, val_micro, val_hamming, per_genre_f1, val_labels, val_preds = evaluate(
             model,
@@ -235,7 +232,7 @@ def main():
         for genre, score in zip(genre_names, per_genre_f1):
             print(f"    {genre}: {score:.4f}")
         
-        # Early Stopping 및 모델 저장 논리 정상 작동 조율
+        # Early Stopping
         if val_macro > best_macro_f1:
             best_macro_f1 = val_macro
             no_improve = 0
@@ -299,7 +296,7 @@ def main():
     for genre, score in zip(genre_names, final_per_genre_f1):
         print(f"    {genre}: {score:.4f}")
 
-    print(f"\n{CONFIG['mode']}: 장르별 상세 평가지표 리포트:")
+    print(f"\n{CONFIG['mode']}: 장르별 결과:")
     print(classification_report(final_labels, final_preds, target_names=genre_names, zero_division=0))
     print(f"최종 저장된 모델의 최고 Macro F1-Score: {best_macro_f1:.4f}")
     print("-------------------------------------------------\n")
